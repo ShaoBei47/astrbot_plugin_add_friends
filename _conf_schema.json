@@ -1,0 +1,94 @@
+{
+    "reminder_message": {
+        "description": "发送给目标用户的好友申请私信内容（会自动在末尾拼接机器人 QQ 号）",
+        "type": "string",
+        "default": "你好！感觉你很友好，想和你成为朋友，请添加我的QQ号"
+    },
+    "score_threshold": {
+        "description": "触发私信的态度分阈值（调高更保守，调低更积极）",
+        "type": "int",
+        "default": 5,
+        "hint": {
+            "min": 1,
+            "max": 100
+        }
+    },
+    "mention_bot_score": {
+        "description": "@bot 的加分值",
+        "type": "int",
+        "default": 2,
+        "hint": {
+            "min": 0,
+            "max": 10
+        }
+    },
+    "reply_bot_score": {
+        "description": "回复 bot 消息的加分值",
+        "type": "int",
+        "default": 2,
+        "hint": {
+            "min": 0,
+            "max": 10
+        }
+    },
+    "polite_words": {
+        "description": "礼貌用语词表（命中任一即加分，每个词 +polite_word_score 分）",
+        "type": "list",
+        "default": ["谢谢", "感谢", "辛苦了", "辛苦", "谢谢你", "多谢", "辛苦啦", "谢啦", "感激", "劳驾", "麻烦你了", "不好意思"]
+    },
+    "polite_word_score": {
+        "description": "每命中一个礼貌用语的加分值",
+        "type": "int",
+        "default": 1,
+        "hint": {
+            "min": 0,
+            "max": 10
+        }
+    },
+    "positive_words": {
+        "description": "正面评价/情感词表（命中任一即加分，每个词 +positive_word_score 分）",
+        "type": "list",
+        "default": ["厉害", "好棒", "不错", "很好", "太强了", "牛", "牛逼", "可爱", "喜欢", "爱", "爱你", "么么", "你好棒", "点赞", "赞", "棒", "好人", "友好", "有用", "学到", "好厉害", "太棒了", "超级好", "满分", "顶呱呱", "优秀", "赞一个", "支持", "加油", "好心", "善良", "温暖"]
+    },
+    "positive_word_score": {
+        "description": "每命中一个正面评价词的加分值",
+        "type": "int",
+        "default": 1,
+        "hint": {
+            "min": 0,
+            "max": 10
+        }
+    },
+    "negative_words": {
+        "description": "负面词汇词表（命中任一即扣分，每个词 negative_word_score 分，weight 为负数）",
+        "type": "list",
+        "default": ["烦", "讨厌", "滚", "闭嘴", "傻", "蠢", "垃圾", "废物", "恶心", "烦人", "别理", "不用", "不需要", "闭嘴吧", "烦死了", "有病", "神经病", "无聊", "差劲", "恶心心", "嫌弃", "讨厌你", "拉黑", "举报"]
+    },
+    "negative_word_score": {
+        "description": "每命中一个负面词汇的扣分值（正数，实际扣分为负）",
+        "type": "int",
+        "default": 2,
+        "hint": {
+            "min": 1,
+            "max": 10
+        }
+    },
+    "max_score_per_msg": {
+        "description": "单条消息最大加分（防止刷分）",
+        "type": "int",
+        "default": 3,
+        "hint": {
+            "min": 1,
+            "max": 20
+        }
+    },
+    "cooldown_seconds": {
+        "description": "评分冷却时间（秒），同一用户短时间内多条消息不重复计分",
+        "type": "int",
+        "default": 60,
+        "hint": {
+            "min": 0,
+            "max": 3600
+        }
+    }
+}

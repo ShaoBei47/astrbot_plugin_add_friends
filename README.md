@@ -1,14 +1,81 @@
-# astrbot-plugin-helloworld
+# astrbot_plugin_add_friends
 
-AstrBot 插件模板 / A template plugin for AstrBot plugin feature
+AstrBot 自动添加好友助手插件。
 
-> [!NOTE]
-> This repo is just a template of [AstrBot](https://github.com/AstrBotDevs/AstrBot) Plugin.
-> 
-> [AstrBot](https://github.com/AstrBotDevs/AstrBot) is an agentic assistant for both personal and group conversations. It can be deployed across dozens of mainstream instant messaging platforms, including QQ, Telegram, Feishu, DingTalk, Slack, LINE, Discord, Matrix, etc. In addition, it provides a reliable and extensible conversational AI infrastructure for individuals, developers, and teams. Whether you need a personal AI companion, an intelligent customer support agent, an automation assistant, or an enterprise knowledge base, AstrBot enables you to quickly build AI applications directly within your existing messaging workflows.
+## 功能说明
 
-# Supports
+监听群聊消息，分析成员对 bot 的态度，当友好度达到阈值时自动私信该成员申请添加好友。
 
-- [AstrBot Repo](https://github.com/AstrBotDevs/AstrBot)
-- [AstrBot Plugin Development Docs (Chinese)](https://docs.astrbot.app/dev/star/plugin-new.html)
-- [AstrBot Plugin Development Docs (English)](https://docs.astrbot.app/en/dev/star/plugin-new.html)
+### 评分机制
+
+**正向信号**（加分）：
+- @bot：+`mention_bot_score` 分（默认 2）
+- 回复 bot：+`reply_bot_score` 分（默认 2）
+- 礼貌用语（谢谢/感谢/辛苦了等）：+`polite_word_score` 分（默认 1）
+- 正面评价/情感（厉害/不错/爱/喜欢/爱你/可爱等）：+`positive_word_score` 分（默认 1）
+
+**负向信号**（扣分）：
+- 负面词汇（烦/讨厌/滚/垃圾等）：-`negative_word_score` 分（默认 2）
+
+**默认阈值**：5 分（约 5 次友好互动触发，可在配置中调整）
+
+### 防打扰机制
+- 每个用户只触发一次私信（记录到 KV 存储，重启不丢失）
+- 冷却时间（默认 60 秒），避免短时间多条消息重复计分
+- 已是好友的用户自动跳过
+- 单条消息最大加分限制（默认 3 分），防止刷分
+
+## 使用方法
+
+插件安装后自动运行，无需手动触发。
+
+### 管理指令
+
+| 指令 | 说明 |
+|------|------|
+| `/添加好友状态` | 查看评分统计和已私信用户数 |
+| `/重置好友评分` | 清空所有用户评分记录 |
+| `/重置已联系列表` | 清空已私信用户记录，允许重新触发 |
+
+## 配置项
+
+所有词表与评分参数均可在 WebUI 配置页面修改：
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|--------|------|--------|------|
+| `reminder_message` | string | `你好！感觉你很友好，想和你成为朋友，请添加我的QQ号` | 发送给目标用户的私信内容 |
+| `score_threshold` | int | `5` | 触发私信的态度分阈值 |
+| `mention_bot_score` | int | `2` | @bot 的加分值 |
+| `reply_bot_score` | int | `2` | 回复 bot 的加分值 |
+| `polite_words` | list | 12个词 | 礼貌用语词表 |
+| `polite_word_score` | int | `1` | 礼貌词命中加分 |
+| `positive_words` | list | 31个词 | 正面评价/情感词表 |
+| `positive_word_score` | int | `1` | 正面词命中加分 |
+| `negative_words` | list | 24个词 | 负面词汇词表 |
+| `negative_word_score` | int | `2` | 负面词命中扣分 |
+| `max_score_per_msg` | int | `3` | 单条消息最大加分 |
+| `cooldown_seconds` | int | `60` | 评分冷却时间（秒） |
+
+### 默认词表示例
+
+**礼貌用语**：谢谢、感谢、辛苦了、辛苦、谢谢你、多谢、辛苦啦、谢啦、感激、劳驾、麻烦你了、不好意思
+
+**正面评价/情感**：厉害、好棒、不错、很好、太强了、牛、牛逼、可爱、喜欢、爱、爱你、么么、你好棒、点赞、赞、棒、好人、友好、有用、学到、好厉害、太棒了、超级好、满分、顶呱呱、优秀、赞一个、支持、加油、好心、善良、温暖
+
+**负面词汇**：烦、讨厌、滚、闭嘴、傻、蠢、垃圾、废物、恶心、烦人、别理、不用、不需要、闭嘴吧、烦死了、有病、神经病、无聊、差劲、恶心心、嫌弃、讨厌你、拉黑、举报
+
+## 技术说明
+
+- 评分数据存储在内存中，重启后清零（已私信记录通过 KV 存储持久化）
+- 私信通过群聊建立临时会话发送，需 bot 与目标在同一群聊
+- 若对方设置了「拒绝陌生人消息」隐私权限，私信会发送失败（不影响评分）
+- 仅监听群聊消息，不处理私聊
+
+## 平台支持
+
+仅支持 aiocqhttp (QQ 协议端) 平台。
+
+## 依赖
+
+- AstrBot >= v4.9.2（需要 KV 存储功能）
+- aiocqhttp 适配器 (Napcat / Lagrange / LLOneBot 等)
