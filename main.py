@@ -1,6 +1,7 @@
 import asyncio
 import time
 
+import astrbot.api.message_components as Comp
 from astrbot.api import AstrBotConfig, logger
 from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.star import Context, Star, register
@@ -138,22 +139,21 @@ class AddFriendsPlugin(Star):
             return
 
         # 检测是否 @bot 或回复 bot
-        bot_id = event.bot.self_id if hasattr(event.bot, "self_id") else None
+        bot_id = event.message_obj.self_id
         mentioned_bot = False
         replied_bot = False
+        ReplyCls = getattr(Comp, "Reply", None)
 
         try:
-            message_chain = event.get_messages()
+            message_chain = event.message_obj.message
             for seg in message_chain:
-                if hasattr(seg, "type"):
-                    if seg.type == "at" and getattr(seg, "data", {}).get("qq") == str(
-                        bot_id
-                    ):
+                if isinstance(seg, Comp.At):
+                    if str(seg.qq) == str(bot_id):
                         mentioned_bot = True
-                    elif seg.type == "reply":
-                        replied_bot = True
-        except Exception:
-            pass
+                elif ReplyCls is not None and isinstance(seg, ReplyCls):
+                    replied_bot = True
+        except Exception as e:
+            logger.warning(f"检测@bot时出错: {e}")
 
         # 计算态度得分
         delta = self._calculate_score(message_str, mentioned_bot, replied_bot)
